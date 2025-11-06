@@ -1,0 +1,34 @@
+
+
+services:
+  # Serviço 1: Banco de Dados MongoDB
+  mongodb:
+    image: mongo:latest # Imagem oficial do MongoDB
+    container_name: mongodb_e-shop
+    restart: always
+    ports:
+      - "27017:27017" # Mapeia a porta do container para o host
+    environment:
+      # Credenciais de acesso (melhor prática para ambientes de teste)
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: secret
+    volumes:
+      # Persistência dos dados para que eles não se percam ao reiniciar o container
+      - mongodb_data:/data/db
+
+  # Serviço 2: Aplicação Streamlit
+  streamlit_app:
+    build: . # Constrói a imagem a partir do Dockerfile na pasta atual
+    container_name: streamlit_e-shop
+    restart: always
+    ports:
+      - "8501:8501" # Porta padrão do Streamlit
+    depends_on:
+      - mongodb # Garante que o MongoDB inicie antes da aplicação
+    # Variáveis de ambiente para a aplicação Python se conectar ao MongoDB
+    environment:
+      MONGO_URI: "mongodb://admin:secret@mongodb:27017/"
+      DB_NAME: "eshop_db"
+
+volumes:
+  mongodb_data:
